@@ -47,3 +47,5 @@ class TokenType(Enum):
     NOT = auto(),
     AND = auto(),
     OR = auto(),
+
+    DATATYPE_FUNCTION = auto()

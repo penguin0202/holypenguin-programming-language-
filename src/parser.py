@@ -148,6 +148,10 @@ class Parser():
         t: Token = self.peek()
         self.s_pos = t.position
 
+        if t.type == TokenType.DATATYPE_FUNCTION: 
+            self.advance()
+            # do function parsing
+
         if t.type == TokenType.DATATYPE_INT: 
             self.advance()
             t = self.peek()

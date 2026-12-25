@@ -94,6 +94,8 @@ class Lexer():
                 case "print": return self.make_token(TokenType.KEYWORD_PRINT, None)
                 case "input": return self.make_token(TokenType.KEYWORD_INPUT, None)
 
+                case "fn": return self.make_token(TokenType.DATATYPE_FUNCTION, None)
+
             return self.make_token(TokenType.IDENTIFIER, word)
 
         if c in "0123456789": # i dont care about floats anymore
