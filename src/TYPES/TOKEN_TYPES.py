@@ -48,4 +48,4 @@ class TokenType(Enum):
     AND = auto(),
     OR = auto(),
 
-    DATATYPE_FUNCTION = auto()
+    DATATYPE_FN = auto()

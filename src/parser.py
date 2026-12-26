@@ -148,8 +148,12 @@ class Parser():
         t: Token = self.peek()
         self.s_pos = t.position
 
-        if t.type == TokenType.DATATYPE_FUNCTION: 
+        if t.type == TokenType.DATATYPE_FN: 
             self.advance()
+            t = self.peek()            
+            if t.type.name not in DATATYPE._member_names_: raise SystemExit(f"Expected valid datatype, got {t} instead, at position {t.position}")
+            return_Datatype: DATATYPE = t.type
+            """fn int NAME() { STATEMENTS }"""
             # do function parsing
 
         if t.type == TokenType.DATATYPE_INT: 
@@ -325,10 +329,3 @@ else:
                     if (t := self.peek()).type == TokenType.LITERAL_INT: 
                         integer_value = copy(t)
                         self.advance()"""
-
-"""@dataclass
-class FnSignature(): 
-    name: str
-    returns: str
-    param_names: list[str]
-    param_datatypes: list[str]"""

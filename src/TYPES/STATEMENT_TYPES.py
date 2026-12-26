@@ -67,15 +67,27 @@ class InputStatement():
     name: Token
     position: Position
 
+@dataclass
+class FnParameter():
+    name: Token
+    datatype: DATATYPE
+
+@dataclass
+class FnDefStatement(): 
+    name: Token
+    returns: DATATYPE
+    params: list[FnParameter]
+    statement: "Statement"
+    position: Position
+
 Statement = BlockStatement | EOFStatement | IntVarDeclStatement | BoolVarDeclStatement \
     | BreakStatement | WhileStatement | IfElseStatement | IfStatement | ExpressionStatement | ModuleStatement \
-    | PrintStatement | InputStatement
+    | PrintStatement | InputStatement | FnDefStatement
 
-"""@dataclass
-class FnDeclStatement(): 
-    fn_signature: FnSignature
-    block: Block
 
+
+
+"""
 @dataclass
 class ExternFnStatement(): 
     fn_signature: FnSignature"""

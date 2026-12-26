@@ -94,7 +94,7 @@ class Lexer():
                 case "print": return self.make_token(TokenType.KEYWORD_PRINT, None)
                 case "input": return self.make_token(TokenType.KEYWORD_INPUT, None)
 
-                case "fn": return self.make_token(TokenType.DATATYPE_FUNCTION, None)
+                case "fn": return self.make_token(TokenType.DATATYPE_FN, None)
 
             return self.make_token(TokenType.IDENTIFIER, word)
 
