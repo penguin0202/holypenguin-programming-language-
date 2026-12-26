@@ -1,5 +1,6 @@
-from enum import Enum
+from enum import Enum, auto
 
 class DATATYPE(Enum): 
-    INTEGER = 1
-    BOOLEAN = 2
+    INTEGER = auto()
+    BOOLEAN = auto()
+    VOID = auto()

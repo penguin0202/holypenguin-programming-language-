@@ -14,7 +14,6 @@ class LoopContext():
         self.counter-=1
     def is_in_one(self) -> bool: 
         return self.counter > 0
-loops: LoopContext = LoopContext()
 
 class Scope(): 
     def __init__(self, parent_id): 
@@ -32,6 +31,7 @@ class SemanticAnalyzer():
         self.next_id: int = 0
         self.current_id: int = -1
         self.scopes: dict[int, Scope] = {}
+        self.loops = LoopContext()
     def push_scope(self, parent_id): # parent_id can be -1, to signal the module block, which has no parent
         self.current_id = self.next_id
         self.next_id+=1
@@ -76,7 +76,8 @@ class SemanticAnalyzer():
         # at most 1 assignment, and its position is going to be in expr_stmnt s
         match expression: 
             case AssignmentExpression():
-                assert self.is_lvalue(expression.lvalue), "lvalue must be lvalue"
+                if not self.is_lvalue(expression.lvalue):
+                    raise SystemExit(f"lvalue must be lvalue @ {expression.position}")
                 lvalue_datatype = self.expression_datatype(expression.lvalue)
                 rvalue_datatype = self.expression_datatype(expression.rvalue)
                 self.ensure_datatype(rvalue_datatype, lvalue_datatype, "assignment", expression.position)
@@ -178,14 +179,33 @@ class SemanticAnalyzer():
                 self.ensure_datatype(condition_datatype, DATATYPE.BOOLEAN, "while statement condition", statement.condition.position)
 
                 scope_id = self.push_scope(parent_id)
-                loops.enter_one()
-                self.analyze_statement(statement.statement, scope_id)
-                loops.exit_one()
-                self.leave_scope()
+                self.loops.enter_one()
+                try: # because might error, but STILL have to leave the scope properly, so no future bugs?
+                    self.analyze_statement(statement.statement, scope_id)
+                finally:
+                    self.current_id = scope_id
+                    self.loops.exit_one()
+                    self.leave_scope()
 
             case BreakStatement():
-                if not loops.is_in_one():
+                if not self.loops.is_in_one():
                     raise SystemExit(f"Code is not currently in a loop, so break statements are not allowed here: {statement.position}")    
+
+            case ContinueStatement():
+                if not self.loops.is_in_one():
+                    raise SystemExit(f"Code is not currently in a loop, so continue statements are not allowed here: {statement.position}")
+
+            case FnDefStatement():
+                raise SystemExit(
+                    f"Function semantic analysis is not implemented for {type(statement).__name__} "
+                    f"@ {statement.position}"
+                )
+
+            case ReturnStatement(): 
+                raise SystemExit(
+                    f"Function semantic analysis is not implemented for {type(statement).__name__} "
+                    f"@ {statement.position}"
+                )
 
             case ExpressionStatement():
                 self.expression_datatype(statement.expression) # i dont need the type, i just need it to check validity

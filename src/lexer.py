@@ -44,11 +44,13 @@ class Lexer():
     def make_token(self, type: TokenType, value: str|None) -> Token: 
         return Token(type, value, copy(self.temp_token_position))
     def next_token(self) -> Token: 
-        if self.EOF(): return self.make_token(TokenType.EOF, None)
+        if self.EOF():
+            self.store_token_position()
+            return self.make_token(TokenType.EOF, None)
         c: str = ' '
         while self.i < len(self.code): 
             c = self.peek()
-            if c == ' ': 
+            if c in " \t\r":
                 self.advance()
                 continue
             if c == '\n': 
@@ -63,19 +65,24 @@ class Lexer():
                     # havent taken into account new line to end the comment or for the entire file
                     self.advance()
                     while self.i < len(self.code) and (c := self.peek()) != '\n': self.advance()
-                    self.advance()
-                    self.advance_line()
+                    if not self.EOF():
+                        self.advance()
+                        self.advance_line()
                     continue
 
                 return self.make_token(TokenType.DIV, None)
             
             break
 
+        if self.EOF():
+            self.store_token_position()
+            return self.make_token(TokenType.EOF, None)
+
         if c in "_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ": 
             self.store_token_position()
             word: str = c
             self.advance()
-            while (c := self.peek()) in "0123456789_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            while (c := self.peek()) is not None and c in "0123456789_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
                 word += c
                 self.advance()
             match word: 
@@ -105,7 +112,7 @@ class Lexer():
             self.store_token_position()
             number = c
             self.advance()
-            while (c := self.peek()) in "0123456789":
+            while (c := self.peek()) is not None and c in "0123456789":
                 number += c
                 self.advance()
             return self.make_token(TokenType.LITERAL_INT, number)
@@ -163,6 +170,11 @@ class Lexer():
                 self.store_token_position()
                 self.advance()
                 return self.make_token(TokenType.SEMICOLON, None)
+
+            case ',':
+                self.store_token_position()
+                self.advance()
+                return self.make_token(TokenType.COMMA, None)
             
             case '<': 
                 self.store_token_position()

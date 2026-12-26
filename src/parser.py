@@ -264,6 +264,7 @@ class Parser():
 
         if t.type == TokenType.KEYWORD_CONTINUE: 
             self.advance()
+            self.consume(TokenType.SEMICOLON, "continue statement")
             return ContinueStatement(self.s_pos)
 
         # allows function calls, and something like x + 5;, variable reassigning, disallows single semicolon, throws unexpected token instead inside the parse_atom func inside parse_expression

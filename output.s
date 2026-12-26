@@ -22,21 +22,46 @@ main:
 	.seh_setframe %rbp, 48
 	.seh_endprologue
 	callq	__main
-	movl	$600, %edx
-	addl	$500, %edx
-	leaq	.L.print_fmt(%rip), %rcx
-	callq	printf
-	movl	$0, -4(%rbp)
-	leaq	.L.input_fmt(%rip), %rcx
-	leaq	-4(%rbp), %rdx
-	callq	scanf
-	movl	-4(%rbp), %eax
-	addl	$1, %eax
-	movl	%eax, -4(%rbp)
-	movl	-4(%rbp), %edx
-	leaq	.L.print_fmt(%rip), %rcx
-	callq	printf
+	movl	$0, -12(%rbp)
+	movb	$0, -5(%rbp)
+	movl	$0, -12(%rbp)
+	movb	$1, -5(%rbp)
+	testb	$1, -5(%rbp)
+	jne	.LBB0_1
+	jmp	.LBB0_2
 .LBB0_1:
+	movl	$0, -4(%rbp)
+	movl	$10, -4(%rbp)
+	jmp	.LBB0_3
+.LBB0_2:
+	xorl	%eax, %eax
+	subl	$1, %eax
+	movl	%eax, -12(%rbp)
+.LBB0_3:
+	jmp	.LBB0_4
+.LBB0_4:
+	cmpl	$4, -12(%rbp)
+	jge	.LBB0_6
+	movl	-12(%rbp), %eax
+	addl	$1, %eax
+	movl	%eax, -12(%rbp)
+	cmpl	$2, -12(%rbp)
+	je	.LBB0_7
+	jmp	.LBB0_8
+.LBB0_6:
+	movl	-12(%rbp), %edx
+	leaq	.L.print_fmt(%rip), %rcx
+	callq	printf
+	jmp	.LBB0_11
+.LBB0_7:
+	jmp	.LBB0_4
+.LBB0_8:
+	cmpl	$3, -12(%rbp)
+	jne	.LBB0_10
+	jmp	.LBB0_6
+.LBB0_10:
+	jmp	.LBB0_4
+.LBB0_11:
 	callq	getchar
 	movl	%eax, %ecx
 	cmpl	$10, %ecx
@@ -45,9 +70,9 @@ main:
 	sete	%cl
 	orb	%cl, %al
 	testb	$1, %al
-	jne	.LBB0_2
-	jmp	.LBB0_1
-.LBB0_2:
+	jne	.LBB0_12
+	jmp	.LBB0_11
+.LBB0_12:
 	leaq	.L.pause_fmt(%rip), %rcx
 	callq	printf
 	callq	getchar

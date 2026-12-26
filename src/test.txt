@@ -1,9 +1,24 @@
-print 500 + 600;
+int count;
+bool ready;
 
+count = 0;
+ready = true;
 
+if (ready) {
+    int count;
+    count = 10;
+} else {
+    count = -1;
+}
 
-int a;
-input a;
+while (count < 4) {
+    count = count + 1;
+    if (count == 2) {
+        continue;
+    }
+    if (count == 3) {
+        break;
+    }
+}
 
-a = a + 1;
-print a;
+print count;

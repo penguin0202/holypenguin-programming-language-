@@ -27,6 +27,7 @@ class Emitter():
 
         self.variables = {}
         self.loop_end_blocks = []
+        self.loop_continue_blocks = []
 
         func_type = ir.FunctionType(self.i32, [])
         self.function = ir.Function(
@@ -35,6 +36,30 @@ class Emitter():
 
         entry = self.function.append_basic_block("entry")
         self.builder = ir.IRBuilder(entry)
+
+    def create_entry_alloca(self, type, name):
+        entry = self.function.entry_basic_block
+        builder = ir.IRBuilder(entry)
+        if entry.instructions:
+            builder.position_before(entry.instructions[0])
+        else:
+            builder.position_at_end(entry)
+        allocation = builder.alloca(type, name=name)
+        if self.builder.block is entry:
+            self.builder.position_at_end(entry)
+        return allocation
+
+    def emit_in_scope(self, statements):
+        outer_variables = self.variables
+        self.variables = outer_variables.copy()
+        try:
+            for statement in statements:
+                if self.builder.block.is_terminated:
+                    break
+                self.emit_statement(statement)
+        finally:
+            self.variables = outer_variables
+
     def create_format_string(self, name, text):
         string_type = ir.ArrayType(self.i8, len(text) + 1)
 
@@ -109,10 +134,7 @@ class Emitter():
                         break
                     self.emit_statement(statement)
             case BlockStatement(): 
-                for statement in statement.code:
-                    if self.builder.block.is_terminated:
-                        break
-                    self.emit_statement(statement)
+                self.emit_in_scope(statement.code)
             case IfStatement():
                 condition = self.emit_expression(statement.condition)
 
@@ -122,7 +144,7 @@ class Emitter():
                 self.builder.cbranch(condition, then_block, end_block)
 
                 self.builder.position_at_end(then_block)
-                self.emit_statement(statement.statement)
+                self.emit_in_scope([statement.statement])
 
                 if not self.builder.block.is_terminated:
                     self.builder.branch(end_block)
@@ -138,13 +160,13 @@ class Emitter():
                 self.builder.cbranch(condition, then_block, else_block)
 
                 self.builder.position_at_end(then_block)
-                self.emit_statement(statement.if_statement)
+                self.emit_in_scope([statement.if_statement])
 
                 if not self.builder.block.is_terminated:
                     self.builder.branch(end_block)
 
                 self.builder.position_at_end(else_block)
-                self.emit_statement(statement.else_statement)
+                self.emit_in_scope([statement.else_statement])
 
                 if not self.builder.block.is_terminated:
                     self.builder.branch(end_block)
@@ -162,27 +184,35 @@ class Emitter():
                 self.builder.cbranch(condition, body_block, end_block)
 
                 self.loop_end_blocks.append(end_block)
+                self.loop_continue_blocks.append(cond_block)
 
                 self.builder.position_at_end(body_block)
-                self.emit_statement(statement.statement)
+                try:
+                    self.emit_in_scope([statement.statement])
+                finally:
+                    self.loop_continue_blocks.pop()
+                    self.loop_end_blocks.pop()
 
                 if not self.builder.block.is_terminated:
                     self.builder.branch(cond_block)
 
-                self.loop_end_blocks.pop()
                 self.builder.position_at_end(end_block)
             case BreakStatement():
                 if not self.loop_end_blocks:
                     raise ValueError("break outside loop")
                 self.builder.branch(self.loop_end_blocks[-1])
+            case ContinueStatement():
+                if not self.loop_continue_blocks:
+                    raise ValueError("continue outside loop")
+                self.builder.branch(self.loop_continue_blocks[-1])
             case IntVarDeclStatement():
                 name = statement.name.value
-                ptr = self.builder.alloca(self.i32, name=name)
+                ptr = self.create_entry_alloca(self.i32, name)
                 self.variables[name] = ptr
                 self.builder.store(ir.Constant(self.i32, 0), ptr)
             case BoolVarDeclStatement():
                 name = statement.name.value
-                ptr = self.builder.alloca(self.i1, name=name)
+                ptr = self.create_entry_alloca(self.i1, name)
                 self.variables[name] = ptr
                 self.builder.store(ir.Constant(self.i1, 0), ptr)
             case ExpressionStatement():
@@ -209,6 +239,10 @@ class Emitter():
                 )
 
                 self.builder.call(self.scanf, [fmt, variable_ptr])
+            case FnDefStatement(): 
+                raise NotImplementedError("function definition emitter")
+            case ReturnStatement(): 
+                raise NotImplementedError("return stmnt emitter")
 
     def finish(self):
         if not self.builder.block.is_terminated:
