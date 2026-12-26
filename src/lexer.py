@@ -83,7 +83,8 @@ class Lexer():
                 case "else": return self.make_token(TokenType.KEYWORD_ELSE, None)
                 case "while": return self.make_token(TokenType.KEYWORD_WHILE, None)
                 case "break": return self.make_token(TokenType.KEYWORD_BREAK, None)
-                # fn, return, continue, extern
+                # continue
+                # no extern
 
                 case "int": return self.make_token(TokenType.DATATYPE_INT, None)
                 case "bool": return self.make_token(TokenType.DATATYPE_BOOL, None)
@@ -95,6 +96,8 @@ class Lexer():
                 case "input": return self.make_token(TokenType.KEYWORD_INPUT, None)
 
                 case "fn": return self.make_token(TokenType.DATATYPE_FN, None)
+                case "return": return self.make_token(TokenType.KEYWORD_RETURN, None)
+                case "continue": return self.make_token(TokenType.KEYWORD_CONTINUE, None)
 
             return self.make_token(TokenType.IDENTIFIER, word)
 

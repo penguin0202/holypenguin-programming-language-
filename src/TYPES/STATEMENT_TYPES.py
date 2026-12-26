@@ -80,10 +80,18 @@ class FnDefStatement():
     statement: "Statement"
     position: Position
 
+@dataclass
+class ReturnStatement(): 
+    expression: Expression
+    position: Position
+
+@dataclass
+class ContinueStatement(): 
+    position: Position
+
 Statement = BlockStatement | EOFStatement | IntVarDeclStatement | BoolVarDeclStatement \
     | BreakStatement | WhileStatement | IfElseStatement | IfStatement | ExpressionStatement | ModuleStatement \
-    | PrintStatement | InputStatement | FnDefStatement
-
+    | PrintStatement | InputStatement | FnDefStatement | ReturnStatement | ContinueStatement
 
 
 
@@ -91,11 +99,3 @@ Statement = BlockStatement | EOFStatement | IntVarDeclStatement | BoolVarDeclSta
 @dataclass
 class ExternFnStatement(): 
     fn_signature: FnSignature"""
-
-"""@dataclass
-class ContinueStatement(): 
-    pass"""
-
-"""@dataclass
-class ReturnStatement(): 
-    value: Expression"""

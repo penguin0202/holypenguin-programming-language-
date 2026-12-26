@@ -49,3 +49,5 @@ class TokenType(Enum):
     OR = auto(),
 
     DATATYPE_FN = auto()
+    KEYWORD_RETURN = auto()
+    KEYWORD_CONTINUE = auto()

@@ -148,7 +148,7 @@ class Parser():
         t: Token = self.peek()
         self.s_pos = t.position
 
-        if t.type == TokenType.DATATYPE_FN: 
+        if t.type == TokenType.DATATYPE_FN: # no "extern"al functions. Lexer will not implement that
             self.advance()
             t = self.peek()
             if t.type == TokenType.DATATYPE_INT: return_datatype = DATATYPE.INTEGER
@@ -225,6 +225,9 @@ class Parser():
                 return IfElseStatement(if_condition, if_statement, else_statement, self.s_pos)
             return IfStatement(if_condition, if_statement, self.s_pos)
 
+        if t.type == TokenType.KEYWORD_ELSE: 
+            raise SystemExit(f"not a \"top-level\" statement starter, only can use in conjunction of if in front; {t.position}, {self.s_pos}")
+
         if t.type == TokenType.KEYWORD_WHILE: 
             self.advance()
             self.consume(TokenType.L_PAREN, "while statement condition")
@@ -252,21 +255,23 @@ class Parser():
             self.advance()
             self.consume(TokenType.SEMICOLON, "input statement")
             return InputStatement(variable_name, self.s_pos)
-        
+
+        if t.type == TokenType.KEYWORD_RETURN: 
+            self.advance()
+            expression = self.parse_expression()
+            self.consume(TokenType.SEMICOLON, "return expression statement")
+            return ReturnStatement(expression, self.s_pos)
+
+        if t.type == TokenType.KEYWORD_CONTINUE: 
+            self.advance()
+            return ContinueStatement(self.s_pos)
+
+        # allows function calls, and something like x + 5;, variable reassigning, disallows single semicolon, throws unexpected token instead inside the parse_atom func inside parse_expression
         expression_statement = self.parse_expression(allow_assignment=True)
         self.consume(TokenType.SEMICOLON, "expression statement")
         return ExpressionStatement(expression_statement, self.s_pos)
+
         
-
-
-
-
-
-
-
-
-
-
 """op_tok: Token = self.peek()
             if op_tok.type != T_TYPES.OPERATOR: break # must be an operator or some sort, not an identifier or whatnot
             operator = op_tok.value
@@ -303,29 +308,7 @@ class Parser():
     self.advance()
     name: Token = self.advance(T_TYPES.IDENTIFIER)
     self.advance(T_TYPES.DELIMITER, ";")
-    return VarDeclStatement(name.value, t.value) # no variable declaration an dinitialization in the same place
-if t.type == T_TYPES.KEYWORD: 
-    self.advance()
-    match t.value: 
-        case "fn": 
-            fn_signature: FnSignature = self.parse_fn_signature()
-            self.advance(T_TYPES.DELIMITER, "{")
-            return FnDeclStatement(fn_signature, self.parse_block())
-        case "extern": # right now this only works with functions, not any variables, plz add functionality
-            self.advance(T_TYPES.KEYWORD, "fn")
-            return ExternFnStatement(self.parse_fn_signature())
-        case "continue": return ContinueStatement()
-        case "else": raise SystemExit("what is ts doing here dawg") # not a "top-level" statement starter, only can use in conjunction of if in front
-        case "return": 
-            exp = self.parse_expression()
-            self.advance(T_TYPES.DELIMITER, ";")
-            return ReturnStatement(exp)
-    raise SystemExit("keyword not keyword, dev error")
-else: 
-    # allows function calls, and something like x + 5;, variable reassigning, disallows single semicolon, throws unexpected token instead inside the parse_atom func inside parse_expression
-    expr: Expression = self.parse_expression(allow_assignment=True)
-    self.advance(T_TYPES.DELIMITER, ";")
-    return ExpressionStatement(expr)"""
+    return VarDeclStatement(name.value, t.value) # no variable declaration an dinitialization in the same place"""
 
 """ for initialization if want to add this
             if (t := self.peek()).type == TokenType.ASSIGNER: 
