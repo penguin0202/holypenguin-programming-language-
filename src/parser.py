@@ -150,11 +150,38 @@ class Parser():
 
         if t.type == TokenType.DATATYPE_FN: 
             self.advance()
-            t = self.peek()            
-            if t.type.name not in DATATYPE._member_names_: raise SystemExit(f"Expected valid datatype, got {t} instead, at position {t.position}")
-            return_Datatype: DATATYPE = t.type
-            """fn int NAME() { STATEMENTS }"""
-            # do function parsing
+            t = self.peek()
+            if t.type == TokenType.DATATYPE_INT: return_datatype = DATATYPE.INTEGER
+            elif t.type == TokenType.DATATYPE_BOOL: return_datatype = DATATYPE.BOOLEAN
+            else: raise SystemExit(f"Expected valid datatype, got {t} instead, at position {t.position}")
+            self.advance()
+            t = self.peek()
+            self.ensure(t, TokenType.IDENTIFIER, "Function declaration name")
+            function_name = copy(t)
+            self.advance()
+
+            # function parameters ...(DATATYPE, NAME, etc.)...
+            self.consume(TokenType.L_PAREN, "Function signature parameters")
+            params: list[FnParameter] = []
+            while not self.EOT(): 
+                t = self.peek()
+                if t.type == TokenType.R_PAREN: break
+                if t.type == TokenType.DATATYPE_INT: datatype = DATATYPE.INTEGER
+                elif t.type == TokenType.DATATYPE_BOOL: datatype = DATATYPE.BOOLEAN
+                else: raise SystemExit(f"Expected valid datatype for function parameter, got {t} instead, at position {t.position}")
+                self.advance()
+                t = self.peek()
+                self.ensure(t, TokenType.IDENTIFIER, "function parameter name must have name")
+                name = copy(t)
+                self.advance()
+                params.append(FnParameter(name, datatype))
+                if self.peek().type == TokenType.R_PAREN: break
+                self.consume(TokenType.COMMA, "Function parameter delimeter") # allows trailing commas for no particular reason
+            self.consume(TokenType.R_PAREN, "Function parameter endage")
+
+            statement: Statement = self.parse_statement()
+            # no function overloading cuz too hard...for now
+            return FnDefStatement(function_name, return_datatype, params, statement, self.s_pos)
 
         if t.type == TokenType.DATATYPE_INT: 
             self.advance()
@@ -271,29 +298,6 @@ class Parser():
                 # operator for appending lists?
                 case _: 
                     left = BinaryExprExpression(operator, left, self.parse_expression(precedence+1))"""
-
-"""    def parse_fn_signature(self) -> FnSignature: 
-        datatype: Token = self.advance(T_TYPES.DATATYPE)
-        name: Token = self.advance(T_TYPES.IDENTIFIER)
-        self.advance(T_TYPES.DELIMITER, "(")
-        parameter_datatypes: list[str] = []
-        parameter_names: list[str] = []
-        while not self.EOT(): 
-            if self.match(T_TYPES.DELIMITER, ")"): break
-            datatype: Token = self.advance(T_TYPES.DATATYPE)
-            name: Token = self.advance(T_TYPES.IDENTIFIER)
-            parameter_datatypes.append(datatype.value)
-            parameter_names.append(name.value)
-            if self.match(T_TYPES.DELIMITER, ")"): break
-            self.advance(T_TYPES.DELIMITER, ",") # allows trailing commas for no particular reason
-        self.advance(T_TYPES.DELIMITER, ")")
-        # function overloading, a name of a function will be a set with keys of an array of its parameters 
-        # and the value of another table containing the code and the return type
-        return FnSignature(name.value, datatype.value, parameter_names, parameter_datatypes)"""
-
-
-
-
 
 """if t.type == T_TYPES.DATATYPE: 
     self.advance()
